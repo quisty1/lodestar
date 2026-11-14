@@ -1,4 +1,33 @@
-# Lodestar — LinkedIn SSI Engine
+# Lodestar
+
+[English](#english) · [Русский](#русский)
+
+## English
+
+A Chrome extension for tracking LinkedIn's Social Selling Index (SSI), managing networking activity, and drafting content. The side panel shows score breakdowns and trends alongside the available workflows. Scheduled posts require approval of the draft.
+
+### Install from source
+
+Use Node.js 20+ and Chrome 116+:
+
+```sh
+npm ci
+npm run build
+```
+
+At `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked**, and select `dist/`. Open the extension's side panel from the browser toolbar.
+
+### Configuration and privacy
+
+Settings control which workflows are enabled. The optional OpenRouter or Gemini integration sends requests from the browser directly to the selected provider. Its API key and the extension's state are stored in the browser profile. LinkedIn features depend on the signed-in session and on LinkedIn's pages and endpoints, which may change.
+
+### Development
+
+The Vue side panel lives in `src/sidepanel/`; the Manifest V3 worker coordinates requests, and content scripts interact with the page. `src/lib/` holds logic independent of browser APIs. Run `npm test`, `npm run typecheck`, and `npm run verify:dist` after building.
+
+## Русский
+
+**Lodestar — LinkedIn SSI Engine**
 
 > Safety-first браузерное расширение (Chrome MV3) для роста **LinkedIn SSI** по принципу _pull > push_:
 > прокачиваем профиль так, чтобы рекрутёры и клиенты писали сами — а не мы спамим outbound.
@@ -8,7 +37,7 @@
 
 ---
 
-## Что делает
+### Что делает
 
 Lodestar ведёт **один безопасный автоматический прогон** в твоём реальном браузере: прогоняет все включённые модули до их дневного/недельного лимита в human-темпе и отчитывается. Один запуск — walked away.
 
@@ -23,7 +52,7 @@ Lodestar ведёт **один безопасный автоматический
 
 В обзоре — две **метрики динамики** (дневные снапшоты, «было → стало»): тренд **SSI** по столпам и **просмотры профиля** (входящие, «кто смотрел вас» за 90 дней) — прямой результат pull-петли. Просмотры — скользящее окно, поэтому спад показывается нейтрально, без ложной тревоги.
 
-### Принципы
+#### Принципы
 
 - **Pull > push.** Главная метрика — «сколько людей написали тебе», а не «сколько ты запостил». Всё работает на поднятие 4-х пилларов SSI.
 - **Safety-first, anti-ban beats speed.** Паузы 8–45с, human-breaks, jitter на лимитах, warmup, плавная деградация при captcha/challenge. Действия — в твоём реальном Chrome-профиле, не bot-detectable Playwright.
@@ -32,13 +61,13 @@ Lodestar ведёт **один безопасный автоматический
 
 ---
 
-## Стек
+### Стек
 
 Vue 3.5 · TypeScript · Vite 6 · [`@crxjs/vite-plugin`](https://crxjs.dev) · Vitest · Manifest V3 (sidePanel API).
 
-## Установка
+### Установка
 
-### Сборка
+#### Сборка
 
 ```bash
 git clone https://github.com/quisty1/lodestar.git
@@ -49,7 +78,7 @@ npm run build          # vue-tsc --noEmit + vite build → dist/
 
 Требуется Node 20+ и Chrome 116+.
 
-### Загрузка в Chrome (unpacked)
+#### Загрузка в Chrome (unpacked)
 
 1. Открой `chrome://extensions`.
 2. Включи **Developer mode** (тумблер справа сверху).
@@ -58,7 +87,7 @@ npm run build          # vue-tsc --noEmit + vite build → dist/
 
 > Для разработки: `npm run dev` держит `dist/` свежим (HMR панели). После правок service worker / content script жми **Reload (⟳)** на карточке расширения.
 
-## Настройка
+### Настройка
 
 1. **LLM-ключ.** Lodestar использует LLM для генерации идей/черновиков/комментариев. В **Настройках → Подключение** вставь ключ одного из провайдеров:
    - **OpenRouter** (основной) — `Authorization: Bearer`. Рекомендуется (дёшево, выбор моделей).
@@ -72,7 +101,7 @@ npm run build          # vue-tsc --noEmit + vite build → dist/
 
 ---
 
-## Архитектура
+### Архитектура
 
 Гексагональная, зависимости направлены внутрь. `core` (pure, 100% unit-tested) не импортирует `chrome`/`document`/`fetch` — только узкие порты (`SsiSource`, `KeyValueStore`, `Clock`, `HttpClient`, `Rng`).
 
@@ -87,7 +116,7 @@ src/
 
 Слои: `sidepanel` (UI) → `service-worker` (оркестратор) → `content` (DOM-мост). SW никогда не трогает DOM.
 
-### Источник SSI-данных
+#### Источник SSI-данных
 
 - **Primary — внутренний API.** SW дёргает `/sales-api/salesApiSsi` (тот же эндпоинт, что гидрирует `/sales/ssi`) → чистый JSON с баллом, 4 столпами, рангами. Куки сессии браузер прикрепляет сам (`credentials: 'include'` + `host_permissions`). Работает с любой страницы, без визуального мелькания. Раз в сутки + по кнопке.
 - **Fallback — DOM-парсер.** Если открыта `/sales/ssi`, content script парсит страницу (`DomSelectorStrategy` → `TextScanStrategy`) — мгновенно и как резерв.
@@ -96,7 +125,7 @@ src/
 
 ---
 
-## Разработка
+### Разработка
 
 ```bash
 npm install
@@ -111,7 +140,7 @@ npm run dev            # vite watch (HMR панели)
 
 Тестирование интеграций — по контрактам: shape реального ответа LinkedIn API, LLM mappers, DOM-парсер по HTML-фикстуре, chrome-адаптеры с realistic-payload.
 
-## Permissions — что и зачем
+### Permissions — что и зачем
 
 Минимум permissions, host-доступ **только к LinkedIn** + API LLM-провайдеров:
 
@@ -129,11 +158,11 @@ Lodestar не отправляет твои данные никуда, кром�
 
 ---
 
-## Roadmap
+### Roadmap
 
 Дальнейшие задачи: `docs/backlog.md`. Политика версий: `docs/versioning.md`.
 
-## Интерфейс
+### Интерфейс
 
 Панель использует нейтральную тёмную тему, системный шрифт и четыре раздела: **Обзор**, **Входящие**, **Контент**, **История**. Управление запуском находится первым в обзоре. Общая аудитория и параметры модулей доступны по ссылке **Настроить автоматизацию**; параметры раскрываются по запросу.
 
