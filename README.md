@@ -1,10 +1,18 @@
 # Lodestar
 
+[Download ZIP](https://github.com/quisty1/lodestar/releases/latest) · [Changelog](CHANGELOG.md)
+
+Unzip to a permanent folder. Open chrome://extensions, enable Developer mode, choose Load unpacked and select the folder containing manifest.json. To update, replace its contents at the same path and click Reload. Refresh open tabs.
+
+Check the ZIP with `shasum -a 256 -c SHA256SUMS` from the folder containing both release files.
+
 [English](#english) · [Русский](#русский)
 
 ## English
 
 A Chrome extension for tracking LinkedIn's Social Selling Index (SSI), managing networking activity, and drafting content. The side panel shows score breakdowns and trends alongside the available workflows. Scheduled posts require approval of the draft.
+
+![LinkedIn side panel with automation controls](docs/preview.png)
 
 ### Install from source
 
